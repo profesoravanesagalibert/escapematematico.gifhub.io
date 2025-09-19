@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room Matemático</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            text-align: center;
+        }
+        .heading {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4338ca;
+            margin-bottom: 0.5rem;
+        }
+        .subheading {
+            font-size: 1.25rem;
+            color: #475569;
+            margin-bottom: 2rem;
+        }
+        .puzzle-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        @media (min-width: 768px) {
+            .puzzle-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .puzzle-card {
+            background-color: #e2e8f0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+            border: 2px solid #94a3b8;
+            transition: background-color 0.3s;
+        }
+        .puzzle-card.disabled {
+            background-color: #f1f5f9;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .puzzle-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 1rem;
+        }
+        .puzzle-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #475569;
+            margin-bottom: 1rem;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 10px;
+            border: 2px solid #94a3b8;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .button-primary {
+            background-color: #4338ca;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            transition: transform 0.2s, background-color 0.2s;
+            cursor: pointer;
+        }
+        .button-primary:hover {
+            background-color: #3730a3;
+            transform: translateY(-2px);
+        }
+        .button-primary:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .safe-box {
+            background-color: #64748b;
+            border-radius: 15px;
+            padding: 1.5rem;
+            color: #ffffff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-top: 2rem;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .safe-box.enabled {
+            opacity: 1;
+            cursor: default;
+        }
+        .safe-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .safe-input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            background-color: #cbd5e1;
+            border-radius: 10px;
+            border: 2px solid #94a3b8;
+            margin: 0 0.25rem;
+        }
+        .safe-input-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            z-index: 1000;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        .message-box-content {
+            background-color: #fff;
+            color: #1e293b;
+            padding: 1.5rem;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 100%;
+        }
+        .message-box-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .message-box-text {
+            margin-bottom: 1.5rem;
+        }
+        .message-box-close {
+            background-color: #4338ca;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="heading">¡Escape Room de Matemáticas!</h1>
+    <p class="subheading">Resuelve los 6 acertijos en orden para encontrar la combinación de la caja fuerte mágica.</p>
+
+    <div class="puzzle-container">
+        <!-- Acertijo 1: Operaciones -->
+        <div class="puzzle-card" id="puzzle-1">
+            <h2 class="puzzle-title">Acertijo 1: Operaciones</h2>
+            <p class="puzzle-text">
+                Resuelve esta operación para encontrar el primer dígito de la clave. El resultado es la suma de los dígitos del resultado. <br>
+                **(100 - 55)**
+            </p>
+            <input type="number" id="q1-input" class="input-field mb-4" placeholder="Tu respuesta">
+            <button onclick="checkAnswer(1)" class="button-primary w-full">Comprobar</button>
+        </div>
+
+        <!-- Acertijo 2: Lógica -->
+        <div class="puzzle-card disabled" id="puzzle-2">
+            <h2 class="puzzle-title">Acertijo 2: Lógica</h2>
+            <p class="puzzle-text">
+                Encuentra el patrón para encontrar el segundo dígito.
+                <br>
+                **81, 27, 9, 3, ?**
+            </p>
+            <input type="number" id="q2-input" class="input-field mb-4" placeholder="Tu respuesta" disabled>
+            <button onclick="checkAnswer(2)" class="button-primary w-full" disabled>Comprobar</button>
+        </div>
+
+        <!-- Acertijo 3: Operaciones Múltiples -->
+        <div class="puzzle-card disabled" id="puzzle-3">
+            <h2 class="puzzle-title">Acertijo 3: Operaciones Múltiples</h2>
+            <p class="puzzle-text">
+                Tienes 30 caramelos para repartir en 5 bolsas iguales. ¿Cuántos caramelos habrá en cada bolsa? Ese número es el tercer dígito de la clave.
+            </p>
+            <input type="number" id="q3-input" class="input-field mb-4" placeholder="Tu respuesta" disabled>
+            <button onclick="checkAnswer(3)" class="button-primary w-full" disabled>Comprobar</button>
+        </div>
+
+        <!-- Acertijo 4: División por una cifra -->
+        <div class="puzzle-card disabled" id="puzzle-4">
+            <h2 class="puzzle-title">Acertijo 4: División</h2>
+            <p class="puzzle-text">
+                Hay 24 galletas y 6 amigos. Si las galletas se reparten en partes iguales, ¿cuántas galletas recibe cada amigo?
+            </p>
+            <input type="number" id="q4-input" class="input-field mb-4" placeholder="Tu respuesta" disabled>
+            <button onclick="checkAnswer(4)" class="button-primary w-full" disabled>Comprobar</button>
+        </div>
+        
+        <!-- Acertijo 5: Lógica de secuencia -->
+        <div class="puzzle-card disabled" id="puzzle-5">
+            <h2 class="puzzle-title">Acertijo 5: Secuencia</h2>
+            <p class="puzzle-text">
+                Encuentra el número que continúa la serie. El resultado es la suma de sus dígitos. <br>
+                **3, 6, 9, 12, 15, ?**
+            </p>
+            <input type="number" id="q5-input" class="input-field mb-4" placeholder="Tu respuesta" disabled>
+            <button onclick="checkAnswer(5)" class="button-primary w-full" disabled>Comprobar</button>
+        </div>
+
+        <!-- Acertijo 6: Multiplicación y Suma -->
+        <div class="puzzle-card disabled" id="puzzle-6">
+            <h2 class="puzzle-title">Acertijo 6: Multiplicación y Suma</h2>
+            <p class="puzzle-text">
+                El resultado de **(4 x 5) + 3**. El último dígito de la clave es la suma de los dígitos del resultado.
+            </p>
+            <input type="number" id="q6-input" class="input-field mb-4" placeholder="Tu respuesta" disabled>
+            <button onclick="checkAnswer(6)" class="button-primary w-full" disabled>Comprobar</button>
+        </div>
+    </div>
+
+    <div class="safe-box" id="safe-box-container">
+        <h2 class="safe-title">Caja Fuerte Mágica</h2>
+        <p class="text-sm mb-4">Ingresa la clave de 6 dígitos:</p>
+        <div class="safe-input-group">
+            <input type="number" class="safe-input" id="code1" maxlength="1" disabled>
+            <input type="number" class="safe-input" id="code2" maxlength="1" disabled>
+            <input type="number" class="safe-input" id="code3" maxlength="1" disabled>
+            <input type="number" class="safe-input" id="code4" maxlength="1" disabled>
+            <input type="number" class="safe-input" id="code5" maxlength="1" disabled>
+            <input type="number" class="safe-input" id="code6" maxlength="1" disabled>
+        </div>
+        <button onclick="checkSafeCode()" class="button-primary" disabled>¡Abrir!</button>
+    </div>
+</div>
+
+<div id="message-box" class="message-box">
+    <div class="message-box-content">
+        <h3 id="message-title" class="message-box-title"></h3>
+        <p id="message-text" class="message-box-text"></p>
+        <button onclick="closeMessageBox()" class="message-box-close">Cerrar</button>
+    </div>
+</div>
+
+<script>
+    // Respuestas correctas para cada acertijo
+    const answers = {
+        1: 9, 
+        2: 1, 
+        3: 6, 
+        4: 4,  
+        5: 9, 
+        6: 5  
+    };
+
+    let currentPuzzle = 1;
+
+    function showMessageBox(title, message) {
+        const msgBox = document.getElementById('message-box');
+        const msgTitle = document.getElementById('message-title');
+        const msgText = document.getElementById('message-text');
+
+        msgTitle.textContent = title;
+        msgText.textContent = message;
+        msgBox.style.display = 'flex';
+    }
+
+    function closeMessageBox() {
+        document.getElementById('message-box').style.display = 'none';
+    }
+
+    function checkAnswer(questionNumber) {
+        if (questionNumber !== currentPuzzle) {
+            showMessageBox('¡Espera!', '¡Debes resolver los acertijos en orden!');
+            return;
+        }
+
+        const inputId = `q${questionNumber}-input`;
+        const buttonId = `q${questionNumber}-button`;
+        const inputValue = parseInt(document.getElementById(inputId).value);
+        const correctAnswer = answers[questionNumber];
+        const puzzleCard = document.getElementById(`puzzle-${questionNumber}`);
+
+        if (inputValue === correctAnswer) {
+            puzzleCard.classList.remove('disabled');
+            puzzleCard.classList.add('completed');
+            document.getElementById(inputId).disabled = true;
+            document.querySelector(`#puzzle-${questionNumber} .button-primary`).disabled = true;
+
+            currentPuzzle++;
+            showMessageBox('¡Correcto!', `¡Excelente! Has resuelto el acertijo #${questionNumber}. ¡Ahora, a por el siguiente!`);
+
+            if (currentPuzzle <= 6) {
+                const nextInputId = `q${currentPuzzle}-input`;
+                const nextButton = document.querySelector(`#puzzle-${currentPuzzle} .button-primary`);
+                const nextPuzzleCard = document.getElementById(`puzzle-${currentPuzzle}`);
+
+                nextPuzzleCard.classList.remove('disabled');
+                document.getElementById(nextInputId).disabled = false;
+                nextButton.disabled = false;
+            } else {
+                // Habilitar la caja fuerte
+                const safeBoxContainer = document.getElementById('safe-box-container');
+                safeBoxContainer.classList.remove('disabled');
+                safeBoxContainer.classList.add('enabled');
+
+                const safeInputs = document.querySelectorAll('.safe-input');
+                safeInputs.forEach(input => input.disabled = false);
+                document.querySelector('#safe-box-container .button-primary').disabled = false;
+
+                showMessageBox('¡Todos los acertijos resueltos!', '¡Felicidades! Ahora tienes todos los dígitos para abrir la caja fuerte.');
+            }
+        } else {
+            showMessageBox('¡Inténtalo de nuevo!', 'Esa no es la respuesta. Revisa el acertijo y vuelve a intentarlo.');
+        }
+    }
+
+    function checkSafeCode() {
+        const code1 = document.getElementById('code1').value;
+        const code2 = document.getElementById('code2').value;
+        const code3 = document.getElementById('code3').value;
+        const code4 = document.getElementById('code4').value;
+        const code5 = document.getElementById('code5').value;
+        const code6 = document.getElementById('code6').value;
+        
+        const correctCode = '916495'; 
+        const submittedCode = `${code1}${code2}${code3}${code4}${code5}${code6}`;
+        
+        if (submittedCode === correctCode) {
+            showMessageBox('¡Felicidades!', '¡Has abierto la caja fuerte! ¡Has ganado el juego!');
+        } else {
+            showMessageBox('¡Código Incorrecto!', 'Sigue intentándolo, ¡la solución está cerca!');
+        }
+    }
+</script>
+
+</body>
+</html>
